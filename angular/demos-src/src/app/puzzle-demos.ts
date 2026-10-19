@@ -1,6 +1,8 @@
 import { Component, Directive, signal } from '@angular/core';
+import { AsyncPipe, DatePipe } from '@angular/common';
+import { map, timer } from 'rxjs';
 import { Icon, Plant } from './shared';
-import { SensorPanel } from './topic-demos';
+import { MoisturePipe, SensorPanel } from './topic-demos';
 
 /* =========================================================
    What the code-ordering puzzles do once they are in order.
@@ -107,3 +109,29 @@ export class PuzzleHighlight {
         <p class="demo-note">მიიტანე მაუსი: ერთი დირექტივა, სამი ელემენტი.</p>`,
 })
 export class PuzzleDirective {}
+
+@Component({
+    selector: 'puzzle-pipe',
+    imports: [MoisturePipe],
+    template: `
+        <label class="demo-slider">ნიადაგის ტენიანობა: {{ soil() }}%
+            <input type="range" min="0" max="100" [value]="soil()" (input)="onSlide($event)" />
+        </label>
+        <p class="demo-counter">{{ soil() | moisture }}</p>
+        <p class="demo-note">საკუთარი pipe: transform() რიცხვს სიტყვად აქცევს, შაბლონში კი მხოლოდ | moisture წერია.</p>`,
+})
+export class PuzzlePipe {
+    readonly soil = signal(45);
+    onSlide(event: Event) { this.soil.set(Number((event.target as HTMLInputElement).value)); }
+}
+
+@Component({
+    selector: 'puzzle-clock',
+    imports: [AsyncPipe, DatePipe],
+    template: `
+        <p class="demo-counter">{{ now$ | async | date: 'HH:mm:ss' }}</p>
+        <p class="demo-note">async pipe Observable-ს თვითონ გამოიწერს და კომპონენტის წაშლისას გამოწერას აუქმებს; date კი მიღებულ თარიღს აფორმებს.</p>`,
+})
+export class PuzzleClock {
+    readonly now$ = timer(0, 1000).pipe(map(() => new Date()));
+}

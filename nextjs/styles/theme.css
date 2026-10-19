@@ -494,3 +494,75 @@ h1, h2, h3, h4, .splash__title { font-stretch: 78%; }
 .topic-pick.is-on { box-shadow: inset 0 0 18px -6px rgba(0, 240, 255, .55); }
 .topic-plan__list li { clip-path: var(--btn-clip); }
 .topic-plan__list b { color: var(--accent-text); }
+
+/* ============ Topic colours (project level) ============ */
+:root {
+    --topic-1: #00f0ff;
+    --topic-2: #ff2bd6;
+    --topic-3: #f5ff3b;
+    --topic-4: #3dffa0;
+    --topic-5: #ffa25f;
+    --topic-6: #8fa8ff;
+    --topic-7: #ff6a8a;
+    --topic-8: #b388ff;
+    --topic-9: #5ff0c8;
+    --topic-10: #ffd34d;
+    --tc-ink: #05040b;
+}
+
+/* ============ Coffee break: a neon night, a grid floor, scanlines ============ */
+:root {
+    --break-bg:
+        radial-gradient(55% 45% at 88% 0%, rgba(255, 43, 214, .22), transparent 70%),
+        radial-gradient(45% 40% at 0% 100%, rgba(0, 240, 255, .16), transparent 70%),
+        #07060d;
+    --break-ink: #ffffff;
+    --break-ink-2: #a7a2d2;
+    --break-chip: rgba(255, 255, 255, .07);
+    --break-chip-hover: rgba(0, 240, 255, .16);
+    --break-glass: rgba(10, 9, 20, .84);
+    --break-glass-line: rgba(0, 240, 255, .3);
+    --break-accent: var(--accent);
+    --break-accent-ink: #05040b;
+    --break-warn: #f5ff3b;
+    --break-shadow: rgba(0, 240, 255, .28);
+    --break-time-shadow: 0 0 44px rgba(0, 240, 255, .35);
+    --break-panel-radius: 3px;
+    --break-panel-shadow: 0 0 0 1px rgba(0, 240, 255, .12), 0 30px 70px -34px rgba(255, 43, 214, .5);
+    --break-pill: 0;
+    --break-play-radius: 0;
+    --break-station-radius: 0;
+}
+.break__play { clip-path: var(--btn-clip); }
+.break__btn, .break__adj button, .break__stations button { clip-path: var(--mark-clip); }
+.break-bg::before {
+    content: "";
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: -8vh;
+    height: 60vh;
+    background-image:
+        linear-gradient(rgba(0, 240, 255, .5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, .5) 1px, transparent 1px);
+    background-size: 64px 64px;
+    transform: perspective(380px) rotateX(64deg);
+    transform-origin: 50% 0;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 80%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 80%);
+    opacity: .32;
+    animation: gridRun 3.5s linear infinite;
+}
+.break-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px);
+}
+.cup__saucer { fill: #0e0c19; stroke: var(--accent-2); stroke-width: 1.5; }
+.cup__dish { fill: #1d1938; }
+.cup__handle { stroke: #1d1938; }
+.cup__body { fill: #12102a; stroke: var(--accent); stroke-width: 2; }
+.cup__rim { fill: #1d1938; }
+.cup__coffee { fill: #3b0f35; }
+.cup__steam { stroke: var(--accent); }

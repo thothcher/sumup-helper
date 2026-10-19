@@ -1,7 +1,8 @@
 /* =========================================================
-   BASE — layout and components shared by the React and Next.js apps.
-   Every colour, font and shape comes from the tokens in theme.css,
-   so the two apps can look nothing alike on the same skeleton.
+   BASE — layout and components shared by the React, Next.js and Angular apps.
+   Every colour, font and shape comes from the tokens in each app's theme.css,
+   so the apps can look nothing alike on the same skeleton.
+   The coffee break, the project level and the English layer are in extras.css.
    ========================================================= */
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -672,19 +673,19 @@ kbd {
 .level {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     min-width: 0;
-    padding: 5px 10px 5px 5px;
+    padding: 5px 9px 5px 5px;
     border-radius: var(--radius-btn);
     background: var(--surface-2);
     color: var(--muted);
-    font: 500 13px/1.2 var(--font);
+    font: 500 12.5px/1.2 var(--font);
     white-space: nowrap;
     transition: background .3s, color .3s;
 }
 .level__no {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     display: grid;
     place-items: center;
     flex: none;
@@ -694,7 +695,7 @@ kbd {
 }
 .level__no .icon { width: 13px; height: 13px; }
 .level__name { overflow: hidden; text-overflow: ellipsis; }
-.level.is-current { background: var(--accent-soft); color: var(--text-strong); }
+.level.is-current { flex-shrink: 0; background: var(--accent-soft); color: var(--text-strong); }
 .level.is-current .level__no { background: var(--accent); color: var(--accent-ink); }
 .level.is-done { color: var(--text); }
 .level.is-done .level__no { background: var(--ok); color: var(--ok-ink); }
@@ -1435,7 +1436,7 @@ kbd {
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
     gap: 6px;
 }
 .topic-plan__list li {
@@ -1468,6 +1469,7 @@ kbd {
 
 /* a level with no questions for these topics */
 .level.is-off { opacity: .5; }
+.level.is-skipped { opacity: .45; }
 .level.is-off .level__name { text-decoration: line-through; }
 
 /* the first splash names the topics in play */
@@ -1493,6 +1495,34 @@ kbd {
     cursor: pointer;
 }
 .splash__change:hover { color: var(--accent); }
+
+/* the first screen: begin at another level */
+.splash__jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 8px;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 13.5px;
+}
+.splash__jump .icon { width: 15px; height: 15px; color: var(--accent-text); }
+.splash__lvl {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--dot-radius, 50%);
+    background: var(--surface-3);
+    color: var(--text);
+    font: 700 12.5px/1 var(--mono);
+    cursor: pointer;
+    transition: background .2s, color .2s, transform .15s var(--ease);
+}
+.splash__lvl:hover { background: var(--accent-soft); color: var(--accent-text); transform: translateY(-1px); }
+.splash__lvl.is-on { background: var(--accent); color: var(--accent-ink); }
 
 @keyframes nudge { 50% { translate: 3px 0; } }
 @keyframes tick {

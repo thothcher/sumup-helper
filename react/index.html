@@ -12,23 +12,32 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Noto+Serif+Georgian:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="styles/base.css">
+    <link rel="stylesheet" href="../shared/styles/base.css">
+    <link rel="stylesheet" href="../shared/styles/extras.css">
     <link rel="stylesheet" href="styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/quirks.css">
 
     <!-- order matters: React → helpers → data → features → main -->
     <script src="vendor/react.production.min.js" defer></script>
     <script src="vendor/react-dom.production.min.js" defer></script>
-    <script src="src/icons.js" defer></script>
-    <script src="src/helpers.js" defer></script>
+    <script src="../shared/src/icons.js" defer></script>
+    <script src="../shared/src/helpers.js" defer></script>
     <script src="src/demos.js" defer></script>
     <script src="src/data/topics.js" defer></script>
     <script src="src/data/quiz.js" defer></script>
     <script src="src/data/practice.js" defer></script>
     <script src="src/data/puzzles.js" defer></script>
     <script src="src/data/game.js" defer></script>
+    <script src="../shared/src/data/radio.js" defer></script>
+    <script src="../shared/src/project-kit.js" defer></script>
+    <script src="src/data/projects.js" defer></script>
+    <script src="../shared/src/lang.js" defer></script>
     <script src="src/topics.js" defer></script>
-    <script src="src/game.js" defer></script>
-    <script src="src/levels.js" defer></script>
+    <script src="../shared/src/quirks.js" defer></script>
+    <script src="../shared/src/game.js" defer></script>
+    <script src="../shared/src/levels.js" defer></script>
+    <script src="../shared/src/level-project.js" defer></script>
+    <script src="../shared/src/break.js" defer></script>
     <script src="src/screen.js" defer></script>
     <script src="src/main.js" defer></script>
 </head>
@@ -51,14 +60,18 @@
                 <span class="brand__name">React სტუდია</span>
             </a>
             <ol class="chain__list" id="chain" aria-label="თემების ჯაჭვი"></ol>
+            <button class="coffee-btn" id="coffee-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="შესვენება" title="შესვენება · Coffee break">
+                <span data-icon="coffee"></span>
+                <span class="coffee-btn__time" hidden></span>
+            </button>
         </div>
     </nav>
 
     <header class="hero" id="top">
         <div class="hero__text">
-            <p class="eyebrow">React · 8 თემა · 4 დონე</p>
+            <p class="eyebrow">React · 8 თემა · 5 დონე</p>
             <h1 class="hero__title">React <em>სტუდია</em></h1>
-            <p class="hero__lead">კომპონენტებიდან სერვერის მონაცემებამდე: ყოველი თემა ცხოვრებისეული მაგალითით და ცოცხალი დემოთი. ბოლოს თამაში: ოთხი დონე, სამი გული და მონეტები.</p>
+            <p class="hero__lead">კომპონენტებიდან სერვერის მონაცემებამდე: ყოველი თემა ცხოვრებისეული მაგალითით და ცოცხალი დემოთი. ბოლოს თამაში: ხუთი დონე, სამი გული და მონეტები.</p>
             <ol class="howto" aria-label="როგორ ვისწავლოთ">
                 <li><span class="howto__no">1</span><span><b>გაიგე</b> ცხოვრებისეული მაგალითით</span></li>
                 <li><span class="howto__no">2</span><span><b>ნახე</b> კოდი და გაუშვი ცოცხლად</span></li>
@@ -80,7 +93,7 @@
         <section class="practice" id="practice" aria-labelledby="practice-title">
             <header class="practice__intro">
                 <p class="eyebrow">პრაქტიკა</p>
-                <h2 id="practice-title">ოთხი დონე, სამი გული</h2>
+                <h2 id="practice-title">ხუთი დონე, სამი გული</h2>
                 <p>ყოველი სწორი პასუხი მონეტებს მოგიტანს, ზედიზედ სამი კი კომბოს. სამ გულზე მეტი არ გაქვს, ასე რომ ფრთხილად.</p>
             </header>
             <div class="game" id="game"></div>

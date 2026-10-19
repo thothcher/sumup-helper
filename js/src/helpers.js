@@ -55,3 +55,13 @@ function feedbackTemplate(ok, title, body) {
             <div><b>${title}</b> ${body}</div>
         </div>`;
 }
+
+/** Small DOM helpers for the demos. */
+function demoEl(tag, className, html = '') {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.innerHTML = html;
+    return el;
+}
+
+const demoWait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -11,8 +11,21 @@
    and a real task can have more than one honest answer, so a topic marked optional
    costs nothing either way. Coins follow the slips: 0 → 30, 1 → 20, 2 → 10.
 
-   data/projects.js holds the tasks; this file only knows how to ask them.
+   data/projects.js (one per site) holds the tasks; this file only knows how to ask them.
+
+   Once in a while a task also carries a quirk (quirks.js), about 2 tasks in 10:
+     pin     a topic that IS needed locks itself on the moment it is switched on
+     bounce  a topic that is NOT needed jumps back off after a moment
+     dodge   the Check button runs from the pointer while the switches are wrong
    ========================================================= */
+
+/** One colour per topic, taken from the theme's --topic-N tokens. A site may rather write its
+    own .t-<id> rules: the style goes first in <head>, so the site's stylesheet always wins. */
+(function paintTopics() {
+    const style = document.createElement('style');
+    style.textContent = TOPICS.map((t, i) => `.t-${t.id} { --tc: var(--topic-${(i % 10) + 1}); }`).join('\n');
+    document.head.prepend(style);
+})();
 
 const PROJECT_PRIZE = [30, 20, 10];
 const PROJECT_STOP = Symbol('project-stop');    // thrown inside a demo to cut it short
@@ -59,6 +72,10 @@ function projectLevel(stage) {
     let on = new Set();          // the topics switched on
     let checked = false;
     let runId = 0;               // a new number stops the demo that is still running
+    let luck = null;             // this task's rare help: 'pin' | 'bounce' | 'dodge' | null
+    let button = null;           // the dodging Check button
+    const locked = new Set();    // topics fixed by the pin
+    let fixes = 0;               // pins and bounces used on this task (two at most)
 
     const task = () => tasks[index];
     const topicOf = (id) => TOPICS.find(t => t.id === id);
@@ -80,11 +97,26 @@ function projectLevel(stage) {
             </li>`;
     }
 
+    /** How many switches are wrong right now (missed + not needed); optional topics are never wrong. */
+    function slipCount() {
+        const p = task();
+        return choices.filter((t) => {
+            const isOn = on.has(t.id);
+            if (t.id in p.needs) return !isOn;
+            return isOn && !(t.id in p.maybe);
+        }).length;
+    }
+
     function render() {
         const p = task();
         on = new Set();
         checked = false;
         runId++;
+        Game.disarm();
+        locked.clear();
+        fixes = 0;
+        button = null;
+        luck = Game.quirk(['pin', 'bounce', 'dodge']);
         const level = pips(p);
         stage.innerHTML = `
             <p class="task-count">${bi(`ამოცანა ${index + 1} / ${tasks.length}`, `Task ${index + 1} / ${tasks.length}`, 'bi--line')}</p>
@@ -107,6 +139,12 @@ function projectLevel(stage) {
             <div class="task-answer" aria-live="polite"></div>`;
         showCount();
         Game.progress(index, tasks.length);
+        if (luck === 'dodge') {
+            button = Quirks.dodge($('[data-check]', stage), () => on.size > 0 && slipCount() > 0, {
+                stage, onMove: el => Game.float(el, oneOf(GAME_TEXT.taunts), 'taunt'),
+            });
+            Game.hold(button);
+        }
     }
 
     /** The pinned bar says how many topics are on, so "Check" never needs hunting for. */
@@ -117,13 +155,39 @@ function projectLevel(stage) {
     }
 
     function toggle(id, btn = $(`[data-tool="${id}"]`, stage)) {
-        if (checked || !btn) return;
+        if (checked || !btn || locked.has(id)) return;
         const next = !on.has(id);
         if (next) on.add(id);
         else on.delete(id);
         btn.setAttribute('aria-checked', String(next));
         btn.classList.toggle('is-on', next);
         showCount();
+        button?.sync();
+        if (next) quirkOn(id, btn);
+    }
+
+    /** The pin and the bounce: a rare quirk reacts to a topic being switched on. */
+    function quirkOn(id, btn) {
+        const p = task();
+        if (fixes >= 2) return;
+        if (luck === 'pin' && id in p.needs) {
+            fixes++;
+            locked.add(id);
+            btn.classList.add('is-locked');
+            btn.setAttribute('aria-disabled', 'true');
+            $('.tool__icon', btn).innerHTML = icon('lock');
+            Game.float(btn, oneOf(GAME_TEXT.poof), 'poof');
+        } else if (luck === 'bounce' && !(id in p.needs) && !(id in p.maybe)) {
+            fixes++;
+            setTimeout(() => {
+                if (checked || !btn.isConnected) return;
+                btn.classList.remove('is-bounce');
+                void btn.offsetWidth;
+                btn.classList.add('is-bounce');
+                toggle(id, btn);
+                Game.float(btn, oneOf(GAME_TEXT.taunts), 'taunt');
+            }, 700);
+        }
     }
 
     /* ---------- the answer ---------- */
@@ -177,6 +241,7 @@ function projectLevel(stage) {
         if (checked) return;
         checked = true;
         runId++;
+        Game.disarm();
         const p = task();
         const rows = choices.map((t) => {
             const need = t.id in p.needs;

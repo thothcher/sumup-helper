@@ -1,10 +1,12 @@
 'use strict';
 
 /* =========================================================
-   LEVELS — the four practice levels inside the game window.
+   LEVELS — the four practice levels inside the game window (the fifth,
+   the project, lives in level-project.js). Shared by all four sites.
    Each start(stage) renders into the window and reports to Game.
    The questions come from data/quiz.js, data/practice.js and data/puzzles.js,
    filtered by the topics the player picked (Game.picked()).
+   Every question may also get a rare, silent help (Game.quirk, quirks.js).
    ========================================================= */
 
 const COINS = { quiz: 10, bugs: 20, bugsHint: 10, order: [30, 20, 10], output: 15 };
@@ -89,6 +91,26 @@ const drawFor = (id) => {
     return shuffle(lvl.pool(Game.picked())).slice(0, lvl.size());
 };
 
+const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
+
+/**
+ * The rare, silent help of a multiple-choice question (quirks.js): in about 2 questions of 10
+ * a few wrong answers slide away, or turn pale, or the right one wiggles. Game cleans up.
+ */
+function choiceQuirk(stage, wrong, right, { hop = false } = {}) {
+    const kind = Game.quirk(['shy', 'fade', 'nudge']);
+    if (!kind || !wrong.length) return;
+    if (kind === 'shy') {
+        Game.hold(Quirks.shy(Quirks.some(wrong, Math.min(2, wrong.length)), {
+            stage, hop, onMove: el => Game.float(el, oneOf(GAME_TEXT.taunts), 'taunt'),
+        }));
+    } else if (kind === 'fade') {
+        Game.hold(Quirks.fade(Quirks.some(wrong, Math.max(1, Math.floor(wrong.length / 2)))));
+    } else {
+        Game.hold(Quirks.nudge(right));
+    }
+}
+
 /* =========================================================
    1. Quiz — which topic does this code belong to?
    ========================================================= */
@@ -115,10 +137,11 @@ function quizLevel(stage) {
             <div class="task-feedback" aria-live="polite"></div>`;
         Game.progress(index, questions.length);
         const mode = Game.assist();
-        if (mode) {
-            const options = $$('.option', stage);
-            Game.arm(mode, options.filter(b => b.dataset.answer !== q.answer), { right: options.find(b => b.dataset.answer === q.answer) });
-        }
+        const options = $$('.option', stage);
+        const wrong = options.filter(b => b.dataset.answer !== q.answer);
+        const right = options.find(b => b.dataset.answer === q.answer);
+        if (mode) Game.arm(mode, wrong, { right });
+        else choiceQuirk(stage, wrong, right);
     }
 
     function answer(id, btn = $(`[data-answer="${id}"]`, stage)) {
@@ -207,10 +230,14 @@ function bugsLevel(stage) {
             <div class="task-answer" aria-live="polite"></div>`;
         Game.progress(index, bugs.length);
         const mode = Game.assist();
+        const lines = $$('.bug-line', stage);
+        const wrong = lines.filter(l => Number(l.dataset.line) !== b.bug);
         if (mode) {
             $('.bug-code', stage).classList.add('is-assist');
-            const lines = $$('.bug-line', stage);
-            Game.arm(mode, lines.filter(l => Number(l.dataset.line) !== b.bug), { dodge: true, right: lines[b.bug] });
+            Game.arm(mode, wrong, { dodge: true, right: lines[b.bug] });
+        } else {
+            // a blank line is not worth hiding
+            choiceQuirk(stage, wrong.filter(l => $('code', l).textContent.trim()), lines[b.bug], { hop: true });
         }
     }
 
@@ -371,9 +398,62 @@ function orderLevel(stage) {
     let fails = 0;
     let solved = false;
     let drag = null;
+    let luck = null;            // this puzzle's rare help: 'dodge' | 'ghost' | 'pin' | null
+    let button = null;          // the controller of the dodging / fading check button
+    const pinned = new Map();   // line → the place it is fixed at
 
     const puzzle = () => puzzles[index];
     const prize = () => COINS.order[Math.min(fails, COINS.order.length - 1)];
+
+    /** For each line on screen: is it in a right place? (Lines with the same rank may swap.) */
+    function grade() {
+        const p = puzzle();
+        const seq = $$('.sort-item', stage).map(li => Number(li.dataset.step));
+        const ranks = seq.map(s => p.steps[s].rank);
+        const sorted = [...ranks].sort((a, b) => a - b);
+        return ranks.map((r, i) => r === sorted[i]);
+    }
+    const isWrong = () => grade().includes(false);
+
+    /** Lines fixed by the "pin" help go back to their places; the others fill the rest, in their order. */
+    function applyPins(list) {
+        const loose = [...list.children].filter(li => !pinned.has(li));
+        const order = Array.from({ length: list.children.length }, (_, i) => [...pinned].find(([, at]) => at === i)?.[0] || loose.shift());
+        order.forEach(li => list.append(li));
+    }
+    const settlePins = () => {
+        const list = $('.sortable', stage);
+        if (pinned.size) flipMove(list, () => applyPins(list));
+    };
+
+    /** The "pin" help: after a move, one line that already sits right is fixed there for good. */
+    function pinOne() {
+        if (luck !== 'pin' || pinned.size >= 2 || solved) return;
+        const ok = grade();
+        if (!ok.includes(false)) return;
+        const items = $$('.sort-item', stage);
+        const fresh = items.filter((li, i) => ok[i] && !pinned.has(li));
+        if (!fresh.length) return;
+        const li = oneOf(fresh);
+        pinned.set(li, items.indexOf(li));
+        li.classList.add('is-pinned');
+        const grip = $('.sort-item__grip', li);
+        grip.innerHTML = icon('lock');
+        grip.disabled = true;
+        grip.setAttribute('aria-label', 'ეს ხაზი სწორ ადგილზე დაფიქსირდა');
+        $$('.sort-item__moves button', li).forEach((b) => { b.disabled = true; });
+        Game.float(li, oneOf(GAME_TEXT.poof), 'poof');
+    }
+
+    /** After every move: let the button know, maybe pin something. */
+    function changed() {
+        button?.sync();
+        pinOne();
+    }
+
+    function beginLuck() {
+        luck = Game.quirk(['dodge', 'ghost', 'pin']);
+    }
 
     function itemTemplate(stepIndex) {
         return `
@@ -423,6 +503,15 @@ function orderLevel(stage) {
             prismSizer.observe(prism);
         });
         syncRollAll();
+
+        // this puzzle's rare help, if it has one (the lines are new, so the pins start over)
+        pinned.clear();
+        button?.stop();
+        button = null;
+        const checkBtn = $('[data-check]', stage);
+        if (luck === 'dodge') button = Quirks.dodge(checkBtn, isWrong, { stage, onMove: el => Game.float(el, oneOf(GAME_TEXT.taunts), 'taunt') });
+        else if (luck === 'ghost') button = Quirks.ghost(checkBtn, isWrong);
+        if (button) Game.hold(button);
     }
 
     function syncRollAll() {
@@ -453,18 +542,28 @@ function orderLevel(stage) {
         const list = li.parentElement;
         const target = dir < 0 ? li.previousElementSibling : li.nextElementSibling;
         if (!target || solved) return;
-        flipMove(list, () => (dir < 0 ? list.insertBefore(li, target) : list.insertBefore(target, li)));
+        // a line that is fixed in place is jumped over: the moving line takes the next free place
+        let at = target;
+        while (pinned.has(at)) {
+            at = dir < 0 ? at.previousElementSibling : at.nextElementSibling;
+            if (!at) return;
+        }
+        flipMove(list, () => {
+            if (dir < 0) list.insertBefore(li, at);
+            else list.insertBefore(at, li);
+            if (pinned.size) applyPins(list);
+        });
         clearMarks();
+        changed();
     }
 
     function check() {
         const p = puzzle();
         const checkBtn = $('[data-check]', stage);
-        const seq = $$('.sort-item', stage).map(li => Number(li.dataset.step));
-        const sortedRanks = seq.map(s => p.steps[s].rank).sort((a, b) => a - b);
         let wrong = 0;
+        const ok_ = grade();
         $$('.sort-item', stage).forEach((li, i) => {
-            const ok = p.steps[seq[i]].rank === sortedRanks[i];
+            const ok = ok_[i];
             li.classList.toggle('is-right', ok);
             li.classList.toggle('is-wrong', !ok);
             li.querySelector('.sort-item__mark').innerHTML = icon(ok ? 'check' : 'x');
@@ -481,6 +580,7 @@ function orderLevel(stage) {
         }
 
         solved = true;
+        Game.disarm();
         Game.reward(checkBtn, prize());
         fails = 0;
         $$('.sort-item button', stage).forEach((b) => { if (!b.classList.contains('roll')) b.disabled = true; });
@@ -497,8 +597,13 @@ function orderLevel(stage) {
 
     function next() {
         index++;
-        if (index < puzzles.length) render();
-        else Game.complete();
+        if (index < puzzles.length) {
+            Game.disarm();
+            beginLuck();
+            render();
+        } else {
+            Game.complete();
+        }
     }
 
     stage.onclick = (e) => {
@@ -521,7 +626,7 @@ function orderLevel(stage) {
     /* pointer drag by the grip */
     stage.onpointerdown = (e) => {
         const grip = e.target.closest('.sort-item__grip');
-        if (!grip || e.button !== 0 || solved) return;
+        if (!grip || e.button !== 0 || solved || grip.disabled) return;
         const li = grip.closest('.sort-item');
         e.preventDefault();
         grip.setPointerCapture(e.pointerId);
@@ -544,6 +649,8 @@ function orderLevel(stage) {
         drag.li.classList.remove('is-dragging');
         drag.grip.focus({ preventScroll: true });
         drag = null;
+        settlePins();
+        changed();
     };
     /* keyboard: focus a grip, then ↑ / ↓ */
     stage.onkeydown = (e) => {
@@ -559,6 +666,7 @@ function orderLevel(stage) {
             next();
         }
     };
+    beginLuck();
     render();
 }
 
@@ -588,10 +696,11 @@ function outputLevel(stage) {
             <div class="task-feedback" aria-live="polite"></div>`;
         Game.progress(index, questions.length);
         const mode = Game.assist();
-        if (mode) {
-            const options = $$('.option', stage);
-            Game.arm(mode, options.filter(b => Number(b.dataset.out) !== q.answer), { right: options.find(b => Number(b.dataset.out) === q.answer) });
-        }
+        const options = $$('.option', stage);
+        const wrong = options.filter(b => Number(b.dataset.out) !== q.answer);
+        const right = options.find(b => Number(b.dataset.out) === q.answer);
+        if (mode) Game.arm(mode, wrong, { right });
+        else choiceQuirk(stage, wrong, right);
     }
 
     function answer(i, btn = $(`[data-out="${i}"]`, stage)) {

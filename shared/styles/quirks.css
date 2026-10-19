@@ -1,0 +1,55 @@
+/* =========================================================
+   QUIRKS — what the rare, silent helps look like (src/quirks.js).
+   Used by all four sites, so it only borrows tokens with fallbacks.
+   ========================================================= */
+
+/* wrong answers that slide (or hop) away from the pointer */
+.is-shy { transition: transform .55s cubic-bezier(.3, 1.35, .5, 1); }
+
+/* a button that runs from the pointer while the answer on screen is wrong */
+.is-dodging { transition: transform .5s cubic-bezier(.3, 1.35, .5, 1); }
+
+/* pale: wrong answers after some thinking time, or the check button while the order is wrong.
+   They stay clickable: it is a hint, not a lock. */
+.is-ghost {
+    opacity: .2;
+    filter: saturate(.25);
+    transition: opacity 1.1s ease, filter 1.1s ease;
+}
+.is-ghost:hover, .is-ghost:focus-visible { opacity: .55; }
+.btn.is-ghost { opacity: .16; transition: opacity .6s ease, filter .6s ease; }
+.btn.is-ghost:hover, .btn.is-ghost:focus-visible { opacity: .45; }
+
+/* the right answer, once or twice, if the player keeps staring */
+.is-nudge { animation: quirkNudge 1.1s ease-in-out; }
+@keyframes quirkNudge {
+    0%, 60%, 100% { transform: none; }
+    15% { transform: translateY(-5px) rotate(-1deg); }
+    30% { transform: translateY(0) rotate(1deg); }
+    45% { transform: translateY(-3px) rotate(-.6deg); }
+}
+
+/* a line that sits in the right place and was fixed there */
+.sort-item.is-pinned {
+    border-color: var(--accent, currentColor);
+    box-shadow: inset 3px 0 0 var(--accent, currentColor);
+}
+.sort-item.is-pinned .sort-item__grip { color: var(--accent-text, var(--accent, currentColor)); cursor: default; }
+.sort-item.is-pinned .sort-item__grip:hover { background: transparent; }
+.sort-item.is-pinned .sort-item__moves { visibility: hidden; }
+
+/* project level: a topic that was locked on, and one that jumped back off */
+.tool.is-locked { cursor: default; }
+.tool.is-locked .tool__switch { opacity: .55; }
+.tool.is-bounce { animation: quirkShake .45s; }
+@keyframes quirkShake {
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(5px); }
+    70% { transform: translateX(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-shy, .is-dodging, .is-ghost, .btn.is-ghost { transition: none; }
+    .is-nudge, .tool.is-bounce { animation: none; }
+    .is-nudge { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+}

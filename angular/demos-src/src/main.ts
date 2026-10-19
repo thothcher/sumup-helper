@@ -1,4 +1,6 @@
 import { Type, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeKa from '@angular/common/locales/ka';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideLocationMocks } from '@angular/common/testing';
 import { createCustomElement } from '@angular/elements';
@@ -7,9 +9,12 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { logRequests } from './app/shared';
 import {
     DEMO_ROUTES, DemoBindings, DemoComponents, DemoControl, DemoDirectives,
-    DemoHttp, DemoIo, DemoRouter, DemoServices, DemoSignals,
+    DemoHttp, DemoIo, DemoPipes, DemoRouter, DemoServices, DemoSignals,
 } from './app/topic-demos';
-import { PuzzleCounter, PuzzleDirective, PuzzleList, PuzzleService, PuzzleWater } from './app/puzzle-demos';
+import { PuzzleClock, PuzzleCounter, PuzzleDirective, PuzzleList, PuzzlePipe, PuzzleService, PuzzleWater } from './app/puzzle-demos';
+
+// the date pipe can speak Georgian: {{ day | date:'fullDate':'':'ka' }}
+registerLocaleData(localeKa);
 
 /* =========================================================
    One small Angular application, no root component. Every demo is
@@ -25,6 +30,7 @@ const ELEMENTS: Record<string, Type<unknown>> = {
     'ng-demo-control': DemoControl,
     'ng-demo-io': DemoIo,
     'ng-demo-directives': DemoDirectives,
+    'ng-demo-pipes': DemoPipes,
     'ng-demo-services': DemoServices,
     'ng-demo-router': DemoRouter,
     'ng-demo-http': DemoHttp,
@@ -33,6 +39,8 @@ const ELEMENTS: Record<string, Type<unknown>> = {
     'ng-puzzle-water': PuzzleWater,
     'ng-puzzle-service': PuzzleService,
     'ng-puzzle-directive': PuzzleDirective,
+    'ng-puzzle-pipe': PuzzlePipe,
+    'ng-puzzle-clock': PuzzleClock,
 };
 
 createApplication({

@@ -1,10 +1,13 @@
-import { Component, Directive, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
-import { Location } from '@angular/common';
+import { Component, Directive, Pipe, PipeTransform, WritableSignal, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import {
+    AsyncPipe, CurrencyPipe, DatePipe, DecimalPipe, I18nPluralPipe, I18nSelectPipe, JsonPipe, KeyValuePipe,
+    LowerCasePipe, Location, PercentPipe, SlicePipe, TitleCasePipe, UpperCasePipe,
+} from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet, Routes } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { filter, map } from 'rxjs';
+import { filter, map, timer } from 'rxjs';
 import { AuthState, Icon, Plant, RequestLog, SensorService } from './shared';
 
 /* =========================================================
@@ -265,6 +268,102 @@ export class DemoDirectives {
     count(name: string) {
         this.hovers.update(n => n + 1);
         this.last.set(name);
+    }
+}
+
+/* ---------- 6b. Pipes ---------- */
+
+@Pipe({ name: 'moisture' })
+export class MoisturePipe implements PipeTransform {
+    transform(value: number): string {
+        if (value < 30) return 'მშრალი';
+        if (value < 70) return 'ნორმალური';
+        return 'სველი';
+    }
+}
+
+@Component({
+    selector: 'demo-pipes',
+    imports: [
+        AsyncPipe, CurrencyPipe, DatePipe, DecimalPipe, FormsModule, I18nPluralPipe, I18nSelectPipe, JsonPipe,
+        KeyValuePipe, LowerCasePipe, MoisturePipe, PercentPipe, SlicePipe, TitleCasePipe, UpperCasePipe,
+    ],
+    template: `
+        <div class="demo-form">
+            <label>plant
+                <input [ngModel]="plant()" (ngModelChange)="plant.set($event)" />
+            </label>
+            <label>temp: {{ temp() }}
+                <input type="range" min="0" max="40" step="0.137" [value]="temp()" (input)="setNumber(temp, $event)" />
+            </label>
+            <label>water: {{ water() }}
+                <input type="range" min="0" max="1" step="0.01" [value]="water()" (input)="setNumber(water, $event)" />
+            </label>
+            <label>price: {{ price() }}
+                <input type="range" min="0" max="50" step="0.25" [value]="price()" (input)="setNumber(price, $event)" />
+            </label>
+            <label>plants: {{ count() }}
+                <input type="range" min="0" max="5" step="1" [value]="count()" (input)="setNumber(count, $event)" />
+            </label>
+            <label>mood
+                <select [ngModel]="mood()" (ngModelChange)="mood.set($event)">
+                    <option value="thirsty">thirsty</option>
+                    <option value="happy">happy</option>
+                    <option value="other">other</option>
+                </select>
+            </label>
+        </div>
+        <div class="demo-btns">
+            <button type="button" class="btn btn--sm" (click)="nextDay()">watered + 1 day</button>
+            <button type="button" class="btn btn--sm" (click)="tags.set(['მწვანე', 'სურნელოვანი', 'კულინარია', 'ჩაი'])">tags: 4 ელემენტი</button>
+        </div>
+
+        <div class="pipe-grid">
+            <article class="pipe-card"><h4>uppercase</h4><code ngNonBindable>{{ plant | uppercase }}</code><output>{{ plant() | uppercase }}</output></article>
+            <article class="pipe-card"><h4>lowercase</h4><code ngNonBindable>{{ plant | lowercase }}</code><output>{{ plant() | lowercase }}</output></article>
+            <article class="pipe-card"><h4>titlecase</h4><code ngNonBindable>{{ plant | titlecase }}</code><output>{{ plant() | titlecase }}</output></article>
+            <article class="pipe-card"><h4>number</h4><code ngNonBindable>{{ temp | number:'1.1-1' }}</code><output>{{ temp() | number: '1.1-1' }}</output></article>
+            <article class="pipe-card"><h4>percent</h4><code ngNonBindable>{{ water | percent }}</code><output>{{ water() | percent }}</output></article>
+            <article class="pipe-card"><h4>currency</h4><code ngNonBindable>{{ price | currency:'GEL':'symbol-narrow' }}</code><output>{{ price() | currency: 'GEL' : 'symbol-narrow' }}</output></article>
+            <article class="pipe-card"><h4>date</h4><code ngNonBindable>{{ watered | date:'dd.MM.yyyy HH:mm' }}</code><output>{{ watered() | date: 'dd.MM.yyyy HH:mm' }}</output></article>
+            <article class="pipe-card"><h4>date · ka</h4><code ngNonBindable>{{ watered | date:'fullDate':'':'ka' }}</code><output>{{ watered() | date: 'fullDate' : '' : 'ka' }}</output></article>
+            <article class="pipe-card"><h4>slice</h4><code ngNonBindable>{{ tags | slice:0:2 }}</code><output>{{ tags() | slice: 0 : 2 }}</output></article>
+            <article class="pipe-card pipe-card--wide"><h4>json</h4><code ngNonBindable>{{ sensor() | json }}</code><output><pre>{{ sensor() | json }}</pre></output></article>
+            <article class="pipe-card pipe-card--wide"><h4>keyvalue</h4><code ngNonBindable>&#64;for (e of sensor() | keyvalue; track e.key)</code>
+                <output>
+                    @for (e of sensor() | keyvalue; track e.key) {
+                        <span class="pipe-chip">{{ e.key }}: <b>{{ e.value }}</b></span>
+                    }
+                </output>
+            </article>
+            <article class="pipe-card"><h4>async</h4><code ngNonBindable>{{ tick$ | async }}</code><output>{{ tick$ | async }} წმ</output></article>
+            <article class="pipe-card"><h4>i18nPlural</h4><code ngNonBindable>{{ count | i18nPlural: plantMap }}</code><output>{{ count() | i18nPlural: plantMap }}</output></article>
+            <article class="pipe-card"><h4>i18nSelect</h4><code ngNonBindable>{{ mood | i18nSelect: moodMap }}</code><output>{{ mood() | i18nSelect: moodMap }}</output></article>
+            <article class="pipe-card"><h4>საკუთარი: moisture</h4><code ngNonBindable>{{ water * 100 | moisture }}</code><output>{{ water() * 100 | moisture }}</output></article>
+            <article class="pipe-card"><h4>ჯაჭვი</h4><code ngNonBindable>{{ watered | date:'EEEE' | uppercase }}</code><output>{{ watered() | date: 'EEEE' | uppercase }}</output></article>
+        </div>
+        <p class="demo-note">თექვსმეტივე ბარათი ნამდვილი Angular pipe-ია: 13 ჩაშენებული, ერთი საკუთარი და ერთი ჯაჭვი. ველებს ცვლი, მონაცემი კი უცვლელი რჩება: pipe მხოლოდ იმას ცვლის, რასაც მომხმარებელი ხედავს. async-ის რიცხვი თავისით იზრდება, რადგან pipe Observable-ს თვითონ გამოიწერს.</p>`,
+})
+export class DemoPipes {
+    readonly plant = signal('sweet basil');
+    readonly temp = signal(21.456);
+    readonly water = signal(0.72);
+    readonly price = signal(4.5);
+    readonly count = signal(2);
+    readonly mood = signal('thirsty');
+    readonly watered = signal(new Date(2026, 9, 20, 8, 30));
+    readonly tags = signal(['მწვანე', 'სურნელოვანი', 'კულინარია']);
+    readonly sensor = computed(() => ({ name: this.plant(), temp: this.temp(), water: this.water() }));
+    readonly tick$ = timer(0, 1000);
+    readonly plantMap = { '=0': 'სათბური ცარიელია', '=1': 'ერთი მცენარე', other: '# მცენარე' };
+    readonly moodMap = { thirsty: 'წყალი სჭირდება', happy: 'ყველაფერი რიგზეა', other: 'უცნობია' };
+
+    setNumber(target: WritableSignal<number>, event: Event) {
+        target.set(Number((event.target as HTMLInputElement).value));
+    }
+
+    nextDay() {
+        this.watered.update(d => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, d.getHours(), d.getMinutes()));
     }
 }
 

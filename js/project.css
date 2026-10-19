@@ -60,7 +60,6 @@
 }
 .tools__item { display: grid; gap: 4px; }
 .tool {
-    --tc: var(--accent-text);
     position: relative;
     display: grid;
     grid-template-columns: auto auto minmax(0, 1fr) auto;

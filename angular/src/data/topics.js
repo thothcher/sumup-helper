@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================
-   1. DATA — the 9 Angular topics, chained in learning order.
+   1. DATA — the 10 Angular topics, chained in learning order.
       One running example flows through all of them: a greenhouse
       ("სათბური") with sensors, plants and watering.
       HTML is allowed in summary, more.title, more.points and more.tip
@@ -342,6 +342,75 @@ export class Autofocus {
         },
         run(out) {
             mountNg(out, 'ng-demo-directives');
+        },
+    },
+    {
+        id: 'pipes',
+        title: 'Pipe-ები',
+        en: '{{ value | pipe }}',
+        label: 'Pipe',
+        short: 'Pipes',
+        icon: 'funnel',
+        summary: 'Pipe შაბლონში მნიშვნელობას ეკრანზე გამოჩენამდე გარდაქმნის: თარიღს ფორმატს აძლევს, რიცხვს თანხად აქცევს, ტექსტს დიდ ასოებად წერს. <code>|</code>-ის შემდეგ pipe-ის სახელია, <code>:</code>-ის შემდეგ მისი პარამეტრები. თავად მონაცემი უცვლელი რჩება, იცვლება მხოლოდ ის, რასაც მომხმარებელი ხედავს.',
+        analogy: 'Pipe სათბურის წყლის ფილტრია: წყალი (მონაცემი) ავზში უცვლელი დგას, მილში გავლისას კი ფილტრი მას მორწყვისთვის სწორ სახეს აძლევს. ფილტრები ერთმანეთზე ერთვის: ჯერ გაფილტვრა, მერე გათბობა. ერთი და იგივე ავზიდან წყალი ბევრ ადგილას სხვადასხვანაირად მიდის.',
+        keyPoints: [
+            '{{ value | pipe:arg1:arg2 }}',
+            'ჯაჭვი მარცხნიდან მარჯვნივ: date | uppercase',
+            'pure pipe მხოლოდ შემავალი მნიშვნელობის შეცვლისას გადაითვლება',
+        ],
+        bridge: 'დირექტივა ელემენტს ქცევას აძლევს. pipe კი მნიშვნელობას ეკრანზე გამოჩენამდე აფორმებს: სენსორის 21.456 უკვე ისე ჩანს, როგორც გვინდა.',
+        code: `// greenhouse.ts
+export class Greenhouse {
+  plant = 'sweet basil';
+  temp = 21.456;
+  water = 0.72;
+  price = 4.5;
+  watered = new Date(2026, 9, 20, 8, 30);
+  tags = ['green', 'fragrant', 'kitchen'];
+}
+
+<!-- greenhouse.html -->
+<h3>{{ plant | uppercase }}</h3>                      <!-- SWEET BASIL -->
+<p>{{ temp | number:'1.1-1' }}°C</p>                  <!-- 21.5°C -->
+<p>{{ water | percent }}</p>                          <!-- 72% -->
+<p>{{ price | currency:'GEL':'symbol-narrow' }}</p>   <!-- ₾4.50 -->
+<p>{{ watered | date:'dd.MM.yyyy HH:mm' }}</p>        <!-- 20.10.2026 08:30 -->
+<p>{{ tags | slice:0:2 }}</p>                         <!-- green,fragrant -->`,
+        more: {
+            title: 'ყველა ჩაშენებული pipe, საკუთარი pipe და pure',
+            points: [
+                '<code>uppercase</code>, <code>lowercase</code>, <code>titlecase</code>: ტექსტის რეგისტრი. <code>\'sweet basil\' | titlecase</code> → Sweet Basil',
+                '<code>number</code>: <code>\'მინიმუმ.მინ-მაქს\'</code> ფორმატი, <code>21.456 | number:\'1.1-1\'</code> → 21.5',
+                '<code>percent</code>: <code>0.72 | percent</code> → 72%',
+                '<code>currency</code>: <code>4.5 | currency:\'GEL\':\'symbol-narrow\'</code> → ₾4.50',
+                '<code>date</code>: <code>\'dd.MM.yyyy\'</code>, <code>\'shortTime\'</code>, <code>\'fullDate\'</code>. ბოლო პარამეტრი ენაა: <code>date:\'long\':\'\':\'ka\'</code>',
+                '<code>slice</code>: მასივის ან სტრიქონის ნაწილი, JS-ის slice-ივით: <code>tags | slice:0:2</code>',
+                '<code>json</code>: ობიექტი ტექსტად, გამართვისთვის: <code>sensor | json</code>',
+                '<code>keyvalue</code>: ობიექტი key/value წყვილების სიად, რომ <code>@for</code>-მა ის გადაიაროს',
+                '<code>async</code>: Observable-ს ან Promise-ს თვითონ გამოიწერს და კომპონენტის წაშლისას გამოწერას აუქმებს',
+                '<code>i18nPlural</code>: რიცხვის მიხედვით ფორმა: <code>{ \'=0\': \'ცარიელია\', \'=1\': \'ერთი მცენარე\', other: \'# მცენარე\' }</code>',
+                '<code>i18nSelect</code>: სტრიქონის მიხედვით ვარიანტი: <code>{ thirsty: \'…\', other: \'…\' }</code>',
+                'საკუთარი pipe: <code>@Pipe({ name: \'moisture\' })</code> და <code>transform()</code> მეთოდი, <code>imports</code>-ში ეწერება',
+                'ყველა pipe ნაგულისხმევად pure-ია: მასივში <code>push</code> მას ვერ გააღვიძებს, ახალი მასივი სჭირდება. <code>pure: false</code> ყოველ შემოწმებაზე გადაითვლება, ამიტომ ძვირია',
+            ],
+            code: `@Pipe({ name: 'moisture' })
+export class MoisturePipe implements PipeTransform {
+  transform(value: number): string {
+    if (value < 30) return 'მშრალი';
+    if (value < 70) return 'ნორმალური';
+    return 'სველი';
+  }
+}
+
+// plant-card.ts: imports: [MoisturePipe]
+<p>{{ soil() | moisture }}</p>
+
+// ჯაჭვი: ჯერ date, მერე uppercase
+<p>{{ watered | date:'EEEE' | uppercase }}</p>`,
+            tip: '<code>| async</code> ერთსა და იმავე Observable-ზე ორჯერ ორ გამოწერას ქმნის: HTTP მოთხოვნა ორჯერ წავა. გამოსავალია <code>@if (user$ | async; as user) { … }</code>. თარიღში კი <code>YYYY</code> კვირის წელია, ჩვეულებრივი წელი <code>yyyy</code>-ია.',
+        },
+        run(out) {
+            mountNg(out, 'ng-demo-pipes');
         },
     },
     {

@@ -1,21 +1,27 @@
 'use strict';
 
 /* =========================================================
-   8. COFFEE BREAK — the ☕ button next to the seasons.
+   COFFEE BREAK — the ☕ button in the page's bar (#coffee-btn).
       The same idea as the break in the lecture decks: a full-screen
-      countdown, here over the forest, with a small internet radio
-      (data/radio.js). The leaves keep falling behind it.
+      countdown with a small internet radio (data/radio.js).
 
-      While the break plays the radio, Kancheli's song (music.js) steps aside
-      and comes back when the break ends. The two talk through two events:
-      'radio:play' / 'radio:stop' (from here) and 'music:play' (from music.js).
+      initBreak({ brand, garnish, theme, paint }) gives it a face per site:
+        brand     the name in the top left, e.g. 'React სტუდია'
+        garnish   SVG shapes (a 24×24 drawing) laid on the saucer
+        theme     whatever the site paints its backdrop from (JS: the season)
+        paint     (bg, theme) => void, sets the backdrop (the other sites do it in CSS)
+      The returned setTheme(next) repaints when the theme changes.
+
+      JS ფოთლები only: while the break plays the radio, Kancheli's song (music.js)
+      steps aside and comes back when the break ends. The two talk through two
+      events: 'radio:play' / 'radio:stop' (from here) and 'music:play' (from music.js).
 
       No letter shortcuts: the game's levels already use 1-8 and A-D.
       Keys inside the break: Esc hides, Space plays or pauses, +/- change the time,
       ↑/↓ change the volume.
    ========================================================= */
 
-function initBreak(startSeason) {
+function initBreak({ brand = '', garnish = '', theme = null, paint = null } = {}) {
     const btn = $('#coffee-btn');
     const btnTime = $('.coffee-btn__time', btn);
     const baseTitle = document.title;
@@ -49,7 +55,7 @@ function initBreak(startSeason) {
         fadeId: 0,
         tip: Math.floor(Math.random() * BREAK_TIPS.length),
         tipTimer: 0,
-        season: startSeason,
+        theme,
         status: { kind: 'off' },
     };
 
@@ -77,23 +83,20 @@ function initBreak(startSeason) {
                 </linearGradient>
             </defs>
             <ellipse cx="120" cy="204" rx="96" ry="14" fill="#000" opacity=".28"/>
-            <ellipse cx="120" cy="196" rx="92" ry="15" fill="#e9dcb8"/>
-            <ellipse cx="120" cy="192" rx="66" ry="9" fill="#d8c79a"/>
-            <path d="M178 112 h8 c26 0 26 44 0 44 h-14" fill="none" stroke="#f6edd2" stroke-width="11" stroke-linecap="round"/>
-            <path d="M56 98 h128 v28 c0 38 -28 66 -64 66 s-64 -28 -64 -66 z" fill="#f6edd2"/>
+            <ellipse class="cup__saucer" cx="120" cy="196" rx="92" ry="15" fill="#e9dcb8"/>
+            <ellipse class="cup__dish" cx="120" cy="192" rx="66" ry="9" fill="#d8c79a"/>
+            <path class="cup__handle" d="M178 112 h8 c26 0 26 44 0 44 h-14" fill="none" stroke="#f6edd2" stroke-width="11" stroke-linecap="round"/>
+            <path class="cup__body" d="M56 98 h128 v28 c0 38 -28 66 -64 66 s-64 -28 -64 -66 z" fill="#f6edd2"/>
             <path d="M56 98 h128 v28 c0 38 -28 66 -64 66 s-64 -28 -64 -66 z" fill="url(#cup-shade)"/>
-            <ellipse cx="120" cy="98" rx="64" ry="12" fill="#d9c9a0"/>
-            <ellipse cx="120" cy="99" rx="55" ry="9" fill="#4a2912"/>
+            <ellipse class="cup__rim" cx="120" cy="98" rx="64" ry="12" fill="#d9c9a0"/>
+            <ellipse class="cup__coffee" cx="120" cy="99" rx="55" ry="9" fill="#4a2912"/>
             <ellipse cx="108" cy="97" rx="22" ry="3" fill="#7a4d29" opacity=".75"/>
             <g class="cup__steam" fill="none" stroke="#e9f5ec" stroke-width="5" stroke-linecap="round">
                 <path d="M96 76 c-10 -11 10 -20 0 -33"/>
                 <path d="M120 72 c-10 -11 10 -20 0 -33"/>
                 <path d="M144 76 c-10 -11 10 -20 0 -33"/>
             </g>
-            <g transform="translate(14 168) rotate(-28) scale(1.7)">
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" fill="#e6c34a" stroke="#b8912a" stroke-width="1" stroke-linejoin="round"/>
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" fill="none" stroke="#8a6a1c" stroke-width="1.3" stroke-linecap="round"/>
-            </g>
+            ${garnish ? `<g transform="translate(14 168) rotate(-28) scale(1.7)">${garnish}</g>` : ''}
         </svg>`;
     }
 
@@ -101,7 +104,7 @@ function initBreak(startSeason) {
         return `
         <div class="break__ui">
             <header class="break__top">
-                <p class="break__label" id="break-title">${icon('coffee')}<span>JS ფოთლები · ${bi('შესვენება', 'Coffee break', 'bi--line')}</span></p>
+                <p class="break__label" id="break-title">${icon('coffee')}<span>${brand ? `${brand} · ` : ''}${bi('შესვენება', 'Coffee break', 'bi--line')}</span></p>
                 <div class="break__actions">
                     ${Lang.button('break__btn')}
                     <button class="break__btn" type="button" data-b="hide">${icon('minimize')}${bi('დამალვა', 'Hide', 'bi--line')}</button>
@@ -378,11 +381,10 @@ function initBreak(startSeason) {
 
     /* ---------- showing and hiding ---------- */
 
-    const pageParts = () => $$('.hero, .chain, .wrap, .foot');
+    const pageParts = () => $$('.nav, .hero, .chain, .wrap, main, .foot');
 
     function paintBackground() {
-        bg.style.setProperty('--photo', `url("${s.season.image}")`);
-        bg.style.setProperty('--dim', s.season.dim);
+        if (paint) paint(bg, s.theme);
     }
 
     function nextTip() {
@@ -518,9 +520,9 @@ function initBreak(startSeason) {
     renderButton();
 
     return {
-        /** The forest behind the break follows the season. */
-        setSeason(next) {
-            s.season = next;
+        /** The backdrop follows the site's theme (JS: the season). */
+        setTheme(next) {
+            s.theme = next;
             if (bg) paintBackground();
         },
     };

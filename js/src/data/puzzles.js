@@ -550,13 +550,3 @@ const PUZZLES = [
         },
     },
 ];
-
-/** Small DOM helpers for the demos. */
-function demoEl(tag, className, html = '') {
-    const el = document.createElement(tag);
-    el.className = className;
-    el.innerHTML = html;
-    return el;
-}
-
-const demoWait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

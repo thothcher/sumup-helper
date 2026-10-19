@@ -48,6 +48,15 @@ const QUIZ = [
     { code: "this.http.get<Plant[]>('/api/plants')", answer: 'http', explain: 'HttpClient Observable-ს აბრუნებს.' },
     { code: 'plant = httpResource<Plant>(() => `/api/plants/${this.id()}`);', answer: 'http', explain: 'httpResource: მოთხოვნა, რომელიც სიგნალს მიჰყვება.' },
     { code: 'this.query$.pipe(debounceTime(300), switchMap(q => this.api.search(q)))', answer: 'http', explain: 'RxJS: დაელოდე აკრეფას, ძველი მოთხოვნა გააუქმე.' },
+
+    { code: '<h3>{{ plant() | uppercase }}</h3>', answer: 'pipes', explain: 'pipe | ნიშნით მნიშვნელობას ეკრანზე გამოჩენამდე გარდაქმნის, მონაცემი კი უცვლელი რჩება.' },
+    { code: "<p>{{ price() | currency:'GEL':'symbol-narrow' }}</p>", answer: 'pipes', explain: 'currency თანხას ფორმატს აძლევს. pipe-ის პარამეტრები ორწერტილებით იწერება.' },
+    { code: "<p>{{ watered | date:'dd.MM.yyyy HH:mm' }}</p>", answer: 'pipes', explain: 'date თარიღს ფორმატის სტრიქონით აფორმებს.' },
+    { code: "@Pipe({ name: 'moisture' })\nexport class MoisturePipe implements PipeTransform {\n  transform(value: number) { /* … */ }\n}", answer: 'pipes', explain: 'საკუთარი pipe: @Pipe და transform() მეთოდი.' },
+    { code: '<p>{{ clock$ | async }}</p>', answer: 'pipes', explain: 'async pipe Observable-ს თვითონ გამოიწერს და გამოწერას თავადვე აუქმებს.' },
+    { code: '@for (e of sensor() | keyvalue; track e.key) {\n  <li>{{ e.key }}: {{ e.value }}</li>\n}', answer: 'pipes', explain: 'keyvalue ობიექტს key/value წყვილების სიად აქცევს, რომ @for-მა გადაიაროს.' },
+    { code: "{{ count() | i18nPlural: { '=0': 'ცარიელია', '=1': 'ერთი მცენარე', other: '# მცენარე' } }}", answer: 'pipes', explain: 'i18nPlural რიცხვის მიხედვით სწორ ფორმას ირჩევს.' },
+    { code: '<p>{{ temp() | number:\'1.1-1\' }}°C · {{ water() | percent }}</p>', answer: 'pipes', explain: 'number და percent რიცხვს ფორმატს აძლევენ: 21.5°C · 72%.' },
 ];
 
 const QUIZ_LENGTH = 12;

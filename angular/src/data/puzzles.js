@@ -138,4 +138,40 @@ const PUZZLES = [
             mountNg(preview, 'ng-demo-http');
         },
     },
+    {
+        title: 'საკუთარი pipe',
+        goal: 'moisture pipe, რომელიც ტენიანობის რიცხვს სიტყვად აქცევს.',
+        topics: ['pipes'],
+        steps: [
+            { rank: 1, code: "@Pipe({ name: 'moisture' })", explain: 'დეკორატორი: ქვემოთ მოცემული კლასი pipe-ია და შაბლონში | moisture-ით გამოიძახება.' },
+            { rank: 2, code: 'export class MoisturePipe implements PipeTransform {', explain: 'კლასი, რომელსაც transform() მეთოდი უნდა ჰქონდეს.' },
+            { rank: 3, code: '  transform(value: number): string {', explain: 'მეთოდი: მნიშვნელობას იღებს და ეკრანზე გამოსაჩენ ტექსტს აბრუნებს.' },
+            { rank: 4, code: "    if (value < 30) return 'მშრალი';", explain: 'ყველაზე ქვედა საზღვარი პირველი მოწმდება.' },
+            { rank: 5, code: "    if (value < 70) return 'ნორმალური';", explain: 'აქ უკვე ცნობილია, რომ value ≥ 30.' },
+            { rank: 6, code: "    return 'სველი';", explain: 'დანარჩენი ყველაფერი: 70 და მეტი.' },
+            { rank: 7, code: '  }', explain: 'ხურავს მეთოდს.' },
+            { rank: 8, code: '}', explain: 'ხურავს კლასს.' },
+        ],
+        run(preview) {
+            mountNg(preview, 'ng-puzzle-pipe');
+        },
+    },
+    {
+        title: 'საათი async pipe-ით',
+        goal: 'კომპონენტი, რომელიც ყოველ წამს ახალ დროს აჩვენებს.',
+        topics: ['pipes', 'components'],
+        steps: [
+            { rank: 1, code: '@Component({', explain: 'დეკორატორი: ქვემოთ მოცემული კლასი კომპონენტია.' },
+            { rank: 2, code: "  selector: 'app-clock',", explain: 'selector, რომლითაც კომპონენტს ჩასვამ.' },
+            { rank: 2, code: '  imports: [AsyncPipe, DatePipe],', explain: 'ორივე pipe, რომელსაც შაბლონი იყენებს, imports-ში უნდა იყოს.' },
+            { rank: 2, code: "  template: `<p>{{ now$ | async | date:'HH:mm:ss' }}</p>`,", explain: 'async Observable-ს გამოიწერს, date კი მიღებულ თარიღს აფორმებს.' },
+            { rank: 3, code: '})', explain: 'ხურავს დეკორატორს.' },
+            { rank: 4, code: 'export class Clock {', explain: 'კლასი.' },
+            { rank: 5, code: '  now$ = timer(0, 1000).pipe(map(() => new Date()));', explain: 'Observable: ყოველ წამს ახალ თარიღს გამოსცემს.' },
+            { rank: 6, code: '}', explain: 'ხურავს კლასს.' },
+        ],
+        run(preview) {
+            mountNg(preview, 'ng-puzzle-clock');
+        },
+    },
 ];

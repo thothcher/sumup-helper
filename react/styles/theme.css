@@ -360,3 +360,63 @@
     .screen__code { max-height: 230px; font-size: 11.5px; }
     .backdrop__orbits { width: 480px; height: 480px; right: -220px; }
 }
+
+/* ============ Topic colours (project level) ============ */
+:root {
+    --topic-1: #087ea4;
+    --topic-2: #2f9e6a;
+    --topic-3: #d9822b;
+    --topic-4: #7c5cd6;
+    --topic-5: #c9487a;
+    --topic-6: #3b7bd1;
+    --topic-7: #a8841f;
+    --topic-8: #0f9a94;
+    --topic-9: #c4553c;
+    --topic-10: #6a7d2a;
+    --tc-ink: #ffffff;
+}
+
+/* ============ Coffee break: warm paper, soft lights, faint orbits ============ */
+:root {
+    --break-bg:
+        radial-gradient(60% 50% at 88% 0%, #cdeaf3 0%, transparent 70%),
+        radial-gradient(55% 50% at 4% 100%, #f9dccb 0%, transparent 70%),
+        #f6f4ef;
+    --break-ink: #161a26;
+    --break-ink-2: #565c6a;
+    --break-chip: rgba(22, 26, 38, .07);
+    --break-chip-hover: rgba(22, 26, 38, .13);
+    --break-glass: rgba(255, 255, 255, .8);
+    --break-glass-line: rgba(22, 26, 38, .08);
+    --break-accent: var(--accent);
+    --break-accent-ink: #ffffff;
+    --break-warn: #c9701a;
+    --break-shadow: rgba(20, 24, 40, .22);
+    --break-panel-shadow: 0 28px 60px -30px rgba(20, 24, 40, .4);
+}
+.break-bg::before {
+    content: "";
+    position: absolute;
+    top: -180px;
+    right: -200px;
+    width: 780px;
+    height: 780px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none' stroke='%23087ea4' stroke-width='.5'%3E%3Cellipse rx='96' ry='36'/%3E%3Cellipse rx='96' ry='36' transform='rotate(60)'/%3E%3Cellipse rx='96' ry='36' transform='rotate(120)'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: .2;
+    animation: spin 120s linear infinite;
+}
+.break-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #d6d0c4 1px, transparent 1.3px) 0 0 / 24px 24px;
+    -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 20%, transparent 80%);
+    mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 20%, transparent 80%);
+    opacity: .6;
+}
+.cup__saucer { fill: #efe9de; }
+.cup__dish { fill: #e2dccf; }
+.cup__handle { stroke: #ffffff; }
+.cup__body { fill: #ffffff; }
+.cup__rim { fill: #ebe6dc; }
+.cup__steam { stroke: #8a93a6; }

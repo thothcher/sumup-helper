@@ -12,21 +12,30 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+Georgian:wdth,wght@62.5..100,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="styles/base.css">
+    <link rel="stylesheet" href="../shared/styles/base.css">
+    <link rel="stylesheet" href="../shared/styles/extras.css">
     <link rel="stylesheet" href="styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/quirks.css">
 
     <!-- order matters: helpers → data → features → main -->
-    <script src="src/icons.js" defer></script>
-    <script src="src/helpers.js" defer></script>
+    <script src="../shared/src/icons.js" defer></script>
+    <script src="../shared/src/helpers.js" defer></script>
     <script src="src/demos.js" defer></script>
     <script src="src/data/topics.js" defer></script>
     <script src="src/data/quiz.js" defer></script>
     <script src="src/data/practice.js" defer></script>
     <script src="src/data/puzzles.js" defer></script>
     <script src="src/data/game.js" defer></script>
+    <script src="../shared/src/data/radio.js" defer></script>
+    <script src="../shared/src/project-kit.js" defer></script>
+    <script src="src/data/projects.js" defer></script>
+    <script src="../shared/src/lang.js" defer></script>
     <script src="src/topics.js" defer></script>
-    <script src="src/game.js" defer></script>
-    <script src="src/levels.js" defer></script>
+    <script src="../shared/src/quirks.js" defer></script>
+    <script src="../shared/src/game.js" defer></script>
+    <script src="../shared/src/levels.js" defer></script>
+    <script src="../shared/src/level-project.js" defer></script>
+    <script src="../shared/src/break.js" defer></script>
     <script src="src/screen.js" defer></script>
     <script src="src/main.js" defer></script>
 </head>
@@ -49,18 +58,22 @@
                 <span class="brand__name">NEXT<b>//</b>RUN</span>
             </a>
             <ol class="chain__list" id="chain" aria-label="თემების ჯაჭვი"></ol>
+            <button class="coffee-btn" id="coffee-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="შესვენება" title="შესვენება · Coffee break">
+                <span data-icon="coffee"></span>
+                <span class="coffee-btn__time" hidden></span>
+            </button>
         </div>
     </nav>
 
     <header class="hero" id="top">
         <div class="hero__text">
-            <p class="eyebrow">Next.js 16 · 9 თემა · 4 დონე</p>
+            <p class="eyebrow">Next.js 16 · 9 თემა · 5 დონე</p>
             <h1 class="hero__title" data-text="Next.js Netrunner">Next.js <em>Netrunner</em></h1>
-            <p class="hero__lead">სერვერი, ქეში, action-ები და დაცვა: ყოველი თემა ცხოვრებისეული მაგალითით და ცოცხალი სიმულაციით. ბოლოს ქსელში შედიხარ: ოთხი დონე, სამი გული და კრედიტები.</p>
+            <p class="hero__lead">სერვერი, ქეში, action-ები და დაცვა: ყოველი თემა ცხოვრებისეული მაგალითით და ცოცხალი სიმულაციით. ბოლოს ქსელში შედიხარ: ხუთი დონე, სამი გული და კრედიტები.</p>
             <ol class="howto" aria-label="როგორ ვისწავლოთ">
                 <li><span class="howto__no">1</span><span><b>გაიგე</b> ცხოვრებისეული მაგალითით</span></li>
                 <li><span class="howto__no">2</span><span><b>გაუშვი</b> სიმულაცია და ნახე სერვერის მხარე</span></li>
-                <li><span class="howto__no">3</span><span><b>გატეხე</b> ოთხივე დონე და შეაგროვე კრედიტები</span></li>
+                <li><span class="howto__no">3</span><span><b>გატეხე</b> ყველა დონე და შეაგროვე კრედიტები</span></li>
             </ol>
             <div class="hero__cta">
                 <a class="btn btn--primary" href="#rendering">ჩართვა <span data-icon="arrowDown"></span></a>
@@ -78,7 +91,7 @@
         <section class="practice" id="practice" aria-labelledby="practice-title">
             <header class="practice__intro">
                 <p class="eyebrow">პრაქტიკა</p>
-                <h2 id="practice-title">ოთხი დონე, სამი გული</h2>
+                <h2 id="practice-title">ხუთი დონე, სამი გული</h2>
                 <p>ყოველი სწორი პასუხი კრედიტებს მოგიტანს, ზედიზედ სამი კი კომბოს. სამ გულზე მეტი არ გაქვს: ICE არ აპატიებს.</p>
             </header>
             <div class="game" id="game"></div>
