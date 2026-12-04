@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#101114">
     <title>Sum-up Helper</title>
-    <meta name="description" content="JavaScript, React, Next.js და Angular შეჯამებები: ცხოვრებისეული მაგალითები, ცოცხალი დემოები და პრაქტიკა თამაშად.">
+    <meta name="description" content="HTML & CSS, JavaScript, React, Next.js და Angular შეჯამებები: ცხოვრებისეული მაგალითები, ცოცხალი დემოები და პრაქტიკა თამაშად.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23101114'/%3E%3Ccircle cx='7' cy='12' r='3' fill='%23e6c34a'/%3E%3Ccircle cx='12' cy='12' r='3' fill='%2358c4dc'/%3E%3Ccircle cx='17' cy='12' r='3' fill='%23ff2bd6'/%3E%3C/svg%3E">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Noto+Serif+Georgian:wght@700&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Noto+Serif+Georgian:wght@700&family=Chakra+Petch:wght@600;700&family=Space+Grotesk:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -49,10 +49,11 @@
         .top { padding: 84px 0 40px; text-align: center; display: grid; justify-items: center; gap: 16px; }
         .dots { display: flex; gap: 8px; }
         .dots i { width: 12px; height: 12px; border-radius: 50%; }
-        .dots i:nth-child(1) { background: #e6c34a; }
-        .dots i:nth-child(2) { background: #58c4dc; }
-        .dots i:nth-child(3) { background: #ff2bd6; }
-        .dots i:nth-child(4) { background: linear-gradient(135deg, #f0145a, #7c3aed); }
+        .dots i:nth-child(1) { background: #7dd3fc; box-shadow: 0 0 0 2px #0b2447, 0 0 0 3px #fbbf24; }
+        .dots i:nth-child(2) { background: #e6c34a; }
+        .dots i:nth-child(3) { background: #58c4dc; }
+        .dots i:nth-child(4) { background: #ff2bd6; }
+        .dots i:nth-child(5) { background: linear-gradient(135deg, #f0145a, #7c3aed); }
         .top h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; color: #fff; }
         .top p { max-width: 36em; color: var(--muted); font-size: 18px; }
         .steps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -124,6 +125,31 @@
         }
         .card__go svg { width: 18px; height: 18px; transition: transform .3s var(--ease); }
         .card:hover .card__go svg { transform: translateX(4px); }
+
+        /* HTML & CSS: the blueprint, the foundation, so it spans the whole row */
+        .card--html {
+            color: #d3e4f5;
+            background:
+                linear-gradient(#fbbf24, #fbbf24) top 14px left 14px / 18px 1px no-repeat,
+                linear-gradient(#fbbf24, #fbbf24) top 14px left 14px / 1px 18px no-repeat,
+                linear-gradient(#fbbf24, #fbbf24) bottom 14px right 14px / 18px 1px no-repeat,
+                linear-gradient(#fbbf24, #fbbf24) bottom 14px right 14px / 1px 18px no-repeat,
+                linear-gradient(rgba(125, 211, 252, .1) 1px, transparent 1px) 0 0 / 24px 24px,
+                linear-gradient(90deg, rgba(125, 211, 252, .1) 1px, transparent 1px) 0 0 / 24px 24px,
+                radial-gradient(60% 80% at 100% 0%, rgba(125, 211, 252, .2), transparent 70%),
+                #0b2447;
+            box-shadow: 0 30px 60px -30px rgba(125, 211, 252, .45);
+        }
+        .card--html:hover { box-shadow: 0 40px 70px -30px rgba(125, 211, 252, .6); }
+        .card--html .card__draft { position: absolute; z-index: -1; right: 4%; top: 50%; width: 240px; height: 240px; transform: translateY(-50%); opacity: .55; }
+        .card--html .card__draft rect:nth-child(3) { animation: breathe 4s ease-in-out infinite alternate; transform-origin: center; transform-box: fill-box; }
+        .card--html .card__step { font-family: var(--mono); color: #fcd34d; }
+        .card--html .card__mark { border: 1px dashed rgba(125, 211, 252, .6); border-radius: 8px; background: rgba(125, 211, 252, .1); color: #7dd3fc; }
+        .card--html h2 { font-family: "Space Grotesk", var(--font); color: #fff; letter-spacing: -.02em; }
+        .card--html h2 em { font-style: normal; color: #7dd3fc; }
+        .card--html .card__lead { max-width: 40em; }
+        .card--html .chips li { border-radius: 4px; background: rgba(125, 211, 252, .1); color: #7dd3fc; box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .25); }
+        .card--html .card__go { align-self: start; min-width: 220px; border-radius: 6px; background: #7dd3fc; color: #06213f; }
 
         /* JS: the forest */
         .card--js {
@@ -219,6 +245,7 @@
         .card--ng .card__go { background: linear-gradient(120deg, #f0145a, #c2187f 45%, #7c3aed); color: #fff; }
 
         @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes breathe { to { transform: scale(1.12); } }
         @keyframes flow { to { stroke-dashoffset: -180; } }
         @keyframes gridRun { to { background-position: 0 40px, 0 0; } }
 
@@ -228,6 +255,8 @@
 
         @media (min-width: 760px) {
             .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cards > li:first-child { grid-column: 1 / -1; }
+            .card--html { min-height: 0; padding-right: 300px; }
         }
         @media (max-width: 720px) {
             .top { padding-top: 56px; }
@@ -241,9 +270,9 @@
 </head>
 <body>
     <header class="wrap top">
-        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <h1>Sum-up Helper</h1>
-        <p>JavaScript, React, Next.js და Angular შეჯამებები ერთ ადგილას. ყოველი თემა ცხოვრებისეული მაგალითით და გაშვებადი კოდით, ბოლოს კი პრაქტიკა თამაშად.</p>
+        <p>HTML & CSS, JavaScript, React, Next.js და Angular შეჯამებები ერთ ადგილას. ყოველი თემა ცხოვრებისეული მაგალითით და გაშვებადი კოდით, ბოლოს კი პრაქტიკა თამაშად.</p>
         <ul class="steps" aria-label="როგორ მუშაობს">
             <li><b>1</b> გაიგე მაგალითით</li>
             <li><b>2</b> გაუშვი კოდი</li>
@@ -252,8 +281,27 @@
     </header>
 
     <main class="wrap path">
-        <p class="path__label">სწავლის გზა: JavaScript → React → Next.js, ან JavaScript → Angular</p>
+        <p class="path__label">სწავლის გზა: HTML & CSS → JavaScript → React → Next.js, ან JavaScript → Angular</p>
         <ul class="cards">
+            <li>
+                <a class="card card--html" href="html/index.html">
+                    <svg class="card__draft" viewBox="0 0 240 240" fill="none" aria-hidden="true"><rect x="10" y="10" width="220" height="220" stroke="#fbbf24" stroke-dasharray="6 6"/><rect x="40" y="40" width="160" height="160" stroke="#7dd3fc" stroke-width="2"/><rect x="75" y="75" width="90" height="90" fill="rgba(125,211,252,.25)" stroke="#7dd3fc"/><path d="M40 26 H200 M40 21 V31 M200 21 V31" stroke="#fbbf24"/></svg>
+                    <span class="card__step">00 · საძირკველი</span>
+                    <span class="card__mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+                    </span>
+                    <h2>HTML & CSS <em>ბლუპრინტი</em></h2>
+                    <p class="card__lead">სემანტიკიდან დიზაინ-ტოკენებამდე: ინტერფეისი, რომელსაც სწორად კითხულობს ბრაუზერი, screen reader და გუნდი. ყოველი დემო ნამდვილი CSS-ია: შეცვალე თვისება და ბრაუზერი თვითონ დახატავს. Container queries, :has(), @layer, a11y და Core Web Vitals.</p>
+                    <ul class="chips" aria-label="თემები">
+                        <li>HTML</li><li>Semantic</li><li>Cascade</li><li>Box</li><li>Flex</li><li>Grid</li><li>Responsive</li><li>Motion</li><li>Forms</li><li>Tokens</li>
+                    </ul>
+                    <p class="card__meta">
+                        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>10 თემა</span>
+                        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M6 12h4M8 10v4"/></svg>5 დონე</span>
+                    </p>
+                    <span class="card__go">გახსნა<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+                </a>
+            </li>
             <li>
                 <a class="card card--js" href="js/index.html">
                     <span class="card__step">01 · საფუძვლები</span>
@@ -333,7 +381,7 @@
     </main>
 
     <footer class="foot">
-        <p>ოთხივე საიტი build-ის გარეშე იხსნება: უბრალოდ HTML, CSS და JavaScript (Angular-ის დემოები წინასწარ არის აწყობილი). <a href="https://github.com/thothcher/sumup-helper">კოდი GitHub-ზე</a></p>
+        <p>ხუთივე საიტი build-ის გარეშე იხსნება: უბრალოდ HTML, CSS და JavaScript (Angular-ის დემოები წინასწარ არის აწყობილი). <a href="https://github.com/thothcher/sumup-helper">კოდი GitHub-ზე</a></p>
     </footer>
 </body>
 </html>

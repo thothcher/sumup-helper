@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b2447">
+    <title>HTML & CSS ბლუპრინტი</title>
+    <meta name="description" content="HTML და CSS ერთ ნახაზად: სემანტიკა, კასკადი, Flexbox, Grid, რესპონსივი, ანიმაცია, ფორმები და a11y, დიზაინ-ტოკენები. ცოცხალი დემოები და პრაქტიკა თამაშად.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230b2447'/%3E%3Crect x='5' y='5' width='14' height='14' fill='none' stroke='%237dd3fc' stroke-width='1.4' stroke-dasharray='2 2'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23fbbf24'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../shared/styles/base.css">
+    <link rel="stylesheet" href="../shared/styles/extras.css">
+    <link rel="stylesheet" href="styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/quirks.css">
+
+    <!-- order matters: helpers → data → features → main -->
+    <script src="../shared/src/icons.js" defer></script>
+    <script src="../shared/src/helpers.js" defer></script>
+    <script src="src/demos.js" defer></script>
+    <script src="src/data/topics.js" defer></script>
+    <script src="src/data/quiz.js" defer></script>
+    <script src="src/data/practice.js" defer></script>
+    <script src="src/data/puzzles.js" defer></script>
+    <script src="src/data/game.js" defer></script>
+    <script src="../shared/src/data/radio.js" defer></script>
+    <script src="../shared/src/project-kit.js" defer></script>
+    <script src="src/data/projects.js" defer></script>
+    <script src="../shared/src/lang.js" defer></script>
+    <script src="src/topics.js" defer></script>
+    <script src="../shared/src/quirks.js" defer></script>
+    <script src="../shared/src/game.js" defer></script>
+    <script src="../shared/src/levels.js" defer></script>
+    <script src="../shared/src/level-project.js" defer></script>
+    <script src="../shared/src/break.js" defer></script>
+    <script src="src/screen.js" defer></script>
+    <script src="src/main.js" defer></script>
+</head>
+<body>
+    <div class="backdrop" aria-hidden="true">
+        <div class="backdrop__grid"></div>
+        <svg class="backdrop__draft" viewBox="0 0 640 640" fill="none">
+            <rect x="120" y="120" width="400" height="400" stroke="rgba(125,211,252,.22)" stroke-dasharray="6 8"/>
+            <rect x="170" y="170" width="300" height="300" stroke="rgba(125,211,252,.3)"/>
+            <rect x="220" y="220" width="200" height="200" stroke="rgba(251,191,36,.35)"/>
+            <circle class="spin" cx="320" cy="320" r="270" stroke="rgba(125,211,252,.14)" stroke-dasharray="2 10"/>
+            <path d="M120 96 H520 M120 90 V102 M520 90 V102" stroke="rgba(125,211,252,.4)"/>
+            <path d="M96 120 V520 M90 120 H102 M90 520 H102" stroke="rgba(125,211,252,.4)"/>
+        </svg>
+    </div>
+
+    <nav class="nav" aria-label="ნავიგაცია">
+        <div class="nav__bar">
+            <a class="brand" href="#top">
+                <span class="brand__mark" data-icon="code"></span>
+                <span class="brand__name">&lt;html&gt;<b>{css}</b></span>
+            </a>
+            <ol class="chain__list" id="chain" aria-label="თემების ჯაჭვი"></ol>
+            <button class="coffee-btn" id="coffee-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="შესვენება" title="შესვენება · Coffee break">
+                <span data-icon="coffee"></span>
+                <span class="coffee-btn__time" hidden></span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero" id="top">
+        <div class="hero__text">
+            <p class="eyebrow">HTML · CSS · a11y · 10 თემა · 5 დონე</p>
+            <h1 class="hero__title">HTML & CSS <em>ბლუპრინტი</em></h1>
+            <p class="hero__lead">სემანტიკიდან დიზაინ-ტოკენებამდე: ვაშენებთ ინტერფეისს, რომელსაც სწორად კითხულობს ბრაუზერი, screen reader და გუნდი. ყოველი დემო ნამდვილი CSS-ია, ბოლოს კი ხუთი დონე, სამი გული და პიქსელები.</p>
+            <ol class="howto" aria-label="როგორ ვისწავლოთ">
+                <li><span class="howto__no">1</span><span><b>გაიგე</b> ცხოვრებისეული მაგალითით</span></li>
+                <li><span class="howto__no">2</span><span><b>შეცვალე</b> თვისება და ნახე, რას შვრება ბრაუზერი</span></li>
+                <li><span class="howto__no">3</span><span><b>ააწყვე</b> ყველა დონე და შეაგროვე პიქსელები</span></li>
+            </ol>
+            <div class="hero__cta">
+                <a class="btn btn--primary" href="#structure">დავიწყოთ ნახაზი <span data-icon="arrowDown"></span></a>
+                <a class="btn" href="#practice"><span data-icon="gamepad"></span> პირდაპირ თამაშზე</a>
+            </div>
+        </div>
+        <div class="hero__visual" id="screen"></div>
+    </header>
+
+    <main>
+        <div class="wrap">
+            <div class="topics" id="topics"></div>
+        </div>
+
+        <section class="practice" id="practice" aria-labelledby="practice-title">
+            <header class="practice__intro">
+                <p class="eyebrow">პრაქტიკა</p>
+                <h2 id="practice-title">ხუთი დონე, სამი გული</h2>
+                <p>ყოველი სწორი პასუხი პიქსელებს მოგიტანს, ზედიზედ სამი კი კომბოს. სამ გულზე მეტი არ გაქვს: ნახაზი ზუსტი უნდა იყოს.</p>
+            </header>
+            <div class="game" id="game"></div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <p>ყველა დემო ნამდვილ HTML-სა და CSS-ზე მუშაობს: ბრაუზერი თავად ხატავს. ნახე DevTools-ითაც (F12).</p>
+    </footer>
+</body>
+</html>
